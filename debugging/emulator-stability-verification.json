@@ -1,0 +1,44 @@
+{
+  "verified_at": "2026-12-18T17:50:48.193918",
+  "baseline_exit_code": -4,
+  "baseline_memory_events": "low 0\nhigh 0\nmax 3191\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 1926",
+  "explicit_renderer_observation_seconds": 695.946138,
+  "explicit_renderer_exit_after_requested_shutdown": 0,
+  "saved_renderer": "swiftshader",
+  "device": "emulator-5554",
+  "live_app_pid_after_detach": "4349",
+  "android_ui_checks": [
+    {
+      "step": "01-empty",
+      "pid": "7935",
+      "verified": true
+    },
+    {
+      "step": "02-created",
+      "pid": "7935",
+      "verified": true
+    },
+    {
+      "step": "03-edited",
+      "pid": "7935",
+      "verified": true
+    },
+    {
+      "step": "04-selected",
+      "pid": "7935",
+      "verified": true
+    },
+    {
+      "step": "05-speech-button",
+      "pid": "7935",
+      "verified": true
+    },
+    {
+      "step": "06-deleted",
+      "pid": "7935",
+      "verified": true
+    }
+  ],
+  "hot_reload_and_restart": "verified in attached Flutter CLI session",
+  "avd_data_wiped": false
+}

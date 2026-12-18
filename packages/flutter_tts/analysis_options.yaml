@@ -1,0 +1,15 @@
+include: package:lints/recommended.yaml
+
+analyzer:
+  # The upstream example is a separate app with its own package resolution.
+  # Runtime library sources remain included in strict analysis.
+  exclude:
+    - example/**
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    unused_import: error
+    unused_local_variable: error
+    dead_code: error

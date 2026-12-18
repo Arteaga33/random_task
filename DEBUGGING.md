@@ -1,5 +1,18 @@
 # Running the recovered Random Task Picker
 
+## Current emulator launch and warning fix
+
+See [RUN_ANDROID.md](RUN_ANDROID.md) for the latest verified owner launch steps.
+The existing Pixel 9 Pro AVD now saves an explicit SwiftShader renderer; no AVD
+data was wiped. Controlled reproduction captured a native SIGILL with Auto,
+while the explicit renderer survived real UI checks and a second saved-profile
+cold launch with normal attached Flutter debugging, hot reload, and hot restart.
+The speech package now uses built-in Kotlin through a private, licensed local
+port; its KGP warning is resolved. Web JS-cast and old service-worker bootstrap
+warnings are repaired. This section supersedes older failure/limitation notes
+below. Required app imports remain; the unused Cupertino icons dependency was
+removed. No Firebase backend operations were enabled.
+
 ## Latest diagnostics and documentation repair
 
 This section supersedes the historical analysis/test counts below. On the

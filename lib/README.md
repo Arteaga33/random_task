@@ -47,6 +47,14 @@ Date and time are chosen in sequence and committed together. Cancelling either d
 
 Screens use `package:material_ui/material_ui.dart`, not the deprecated Flutter Material import used by the old app. The duration control imports `package:duration_picker/duration_picker.dart`, resolved to the repository-local [packages/duration_picker](../packages/duration_picker) port. That port retains the upstream MIT license and contains only three import changes for MaterialUI compatibility; it is not a new picker implementation. This guide covers root app code, not the package internals.
 
+The speech plugin is also a private compatibility port at
+[packages/flutter_tts](../packages/flutter_tts/LOCAL_PORT.md), retaining its native
+implementations while migrating Android to built-in Kotlin and fixing explicit
+web JS conversions. Its runtime library remains included in strict analysis.
+Unused `cupertino_icons` was removed; required app imports remain. The app-owned
+Dart files under this directory do not contain vendored third-party library
+sources. See [RUN_ANDROID.md](../RUN_ANDROID.md) for emulator launch instructions.
+
 ## Legacy limitations: do not enable remote mode
 
 `Tasks(localOnly: false)` directly calls the old, unauthenticated Firebase REST endpoint. It is retained legacy code, **not production-ready**, and should not be enabled or run for validation.
