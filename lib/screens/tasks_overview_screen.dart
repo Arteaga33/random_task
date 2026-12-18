@@ -1,4 +1,7 @@
-import 'package:flutter/material.dart';
+/// Home screen coordinating refresh, navigation, and random selection.
+library;
+
+import 'package:material_ui/material_ui.dart';
 import 'package:random_task/screens/create_task_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:random_task/screens/selected_task_screen.dart';
@@ -7,28 +10,65 @@ import '../widgets/tasks_overview.dart';
 import '../widgets/app_drawer.dart';
 import '../providers/tasks.dart';
 
-class TaskOverviewScreen extends StatelessWidget {
-  const TaskOverviewScreen({Key? key}) : super(key: key);
+/// Home page for listing, refreshing, creating, and choosing tasks.
+class TaskOverviewScreen extends StatefulWidget {
+  /// Creates the home page; no route arguments are required.
+  const TaskOverviewScreen({super.key});
 
-  Future<void> _refreshTasks(BuildContext context) async {
-    try {
-      await Provider.of<Tasks>(context, listen: false).fetchAndSetTasks();
-    } catch (error) {
-      print('the error is because: $error');
-    } //If i delete this it actually show me near the code.
+  /// Creates refresh and navigation coordination state.
+  @override
+  State<TaskOverviewScreen> createState() => _TaskOverviewScreenState();
+}
+
+/// Owns refresh status; task data remains owned by the shared provider.
+class _TaskOverviewScreenState extends State<TaskOverviewScreen> {
+  // Drives the spinner and disables selection until refresh completes.
+  bool _isLoading = true;
+  // Enables retry UI without replacing the provider's existing collection.
+  bool _loadFailed = false;
+
+  /// Schedules the initial refresh after the first frame, not during build.
+  @override
+  void initState() {
+    super.initState();
+    // Providers may notify synchronously; wait until the first build finishes.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _refreshTasks();
+    });
   }
 
+  /// Runs a non-listening provider command; local mode leaves tasks unchanged.
+  /// Mounted checks guard state updates if navigation disposes this page mid-fetch.
+  Future<void> _refreshTasks() async {
+    setState(() {
+      _isLoading = true;
+      _loadFailed = false;
+    });
+    try {
+      await context.read<Tasks>().fetchAndSetTasks();
+    } catch (_) {
+      if (mounted) _loadFailed = true;
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  /// Guards the empty collection before choosing and pushes its ID to details.
+  /// The provider also guards emptiness for callers outside this screen.
+  void _chooseRandomTask() {
+    final tasks = context.read<Tasks>();
+    if (tasks.allTask.isEmpty) return;
+    Navigator.of(context).pushNamed(
+      SelectedTaskScreen.routeName,
+      arguments: tasks.randomTaskChooser().id,
+    );
+  }
+
+  /// Builds this widget from the current route and provider state.
   @override
   Widget build(BuildContext context) {
-    var isLoading = true;
-    //Load task, pending loading indicator.
-    try {//TODO: improve this code to show an indicator. properly.
-      Provider.of<Tasks>(context, listen: false).fetchAndSetTasks();
-      isLoading = false;
-    } catch (error) {
-      print(error);
-    }
-
+    // Watch rebuilds selection availability after collection notifications.
+    final hasTasks = context.watch<Tasks>().allTask.isNotEmpty;
     final mediaQuery = MediaQuery.of(context);
     final myAppBar = AppBar(
       title: const Text(
@@ -36,43 +76,43 @@ class TaskOverviewScreen extends StatelessWidget {
         style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
       ),
       actions: [
-        Column(
+        const Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
-          children: const [
-            Text(
-              'Good',
-              style: TextStyle(color: Colors.white),
-            ),
-            Text(
-              ' Luck',
-              style: TextStyle(color: Colors.white),
-            ),
+          children: [
+            Text('Good', style: TextStyle(color: Colors.white)),
+            Text(' Luck', style: TextStyle(color: Colors.white)),
           ],
         ),
-        GestureDetector(
-          onTap: () => Navigator.of(context).pushNamed(
-              SelectedTaskScreen.routeName,
-              arguments: Provider.of<Tasks>(context, listen: false)
-                  .randomTaskChooser()
-                  .id),
-          child: SizedBox(
-            height: 50,
-            child: Image.network(
-              'https://www.pngrepo.com/png/50195/180/dice.png',
-              fit: BoxFit.contain,
-            ),
-          ),
+        IconButton(
+          tooltip: 'Choose a random task',
+          onPressed: !_isLoading && !_loadFailed && hasTasks
+              ? _chooseRandomTask
+              : null,
+          icon: const Icon(Icons.casino),
         ),
       ],
     );
     return Scaffold(
       appBar: myAppBar,
       drawer: const AppDrawer(),
-      body: isLoading
-          ? const CircularProgressIndicator()
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _loadFailed
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Could not load tasks.'),
+                  TextButton(
+                    onPressed: _refreshTasks,
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            )
           : RefreshIndicator(
-              onRefresh: () => _refreshTasks(context),
+              onRefresh: _refreshTasks,
               child: TasksOverview(
                 appBarParentData: myAppBar,
                 mediaQueryParentData: mediaQuery,
@@ -81,13 +121,10 @@ class TaskOverviewScreen extends StatelessWidget {
       floatingActionButton: Container(
         margin: const EdgeInsets.all(15),
         child: FloatingActionButton(
-          child: const Icon(
-            Icons.add,
-            color: Colors.white,
-          ),
+          child: const Icon(Icons.add, color: Colors.white),
           onPressed: () {
             Navigator.of(context).pushNamed(CreateTaskScreen.routeName);
-          }, //Here goes the acction to add a new Task.
+          },
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
